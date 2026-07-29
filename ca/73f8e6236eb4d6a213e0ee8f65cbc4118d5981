@@ -1,0 +1,143 @@
+newIDE/app/src/Terminal/sessions/SessionStrip.js
+  s_f76d86daa35856::t_604ccfad605b0a 1-82,90-96,101-150
+  s_f76d86daa35856::t_ddf469c8eb2bb1 83-89,97-100
+newIDE/app/src/Terminal/sessions/SessionsHost.js
+  s_f76d86daa35856::t_61466b5c2e0ad5 1-42,47-58
+  s_f76d86daa35856::t_ddf469c8eb2bb1 43-46
+newIDE/app/src/MainFrame/MainMenu.js
+  s_f76d86daa35856::t_5c4e5033214d4d 76
+  s_f76d86daa35856::t_58a5f5b7c1bfaa 46
+  s_f76d86daa35856::t_fb135440bac7ff 243-252
+  s_f76d86daa35856::t_883e251f2a41bb 104
+newIDE/app/src/Terminal/TerminalEditorContainer.js
+  s_f76d86daa35856::t_c80670b1abe0d5 1-56,60-125,129-133
+  s_f76d86daa35856::t_ddf469c8eb2bb1 57-59,126-128
+newIDE/app/src/Terminal/TerminalMainFrameLazy.js
+  s_f76d86daa35856::t_ddf469c8eb2bb1 6-10
+  s_f76d86daa35856::t_093259bba479ec 1-5,11-27
+newIDE/electron-app/app/TerminalBridge/shellResolution.js
+  s_f76d86daa35856::t_374d737c487441 1-75
+newIDE/app/src/KeyboardShortcuts/DefaultShortcuts.js
+  s_f76d86daa35856::t_c8a5380885a67c 9
+newIDE/app/src/Terminal/project/resolveProjectDirectory.js
+  s_f76d86daa35856::t_1ffd3365bb883c 1-46
+newIDE/app/src/Terminal/sessions/agentPresets.js
+  s_f76d86daa35856::t_a49c13605fe67c 1-21
+newIDE/electron-app/app/TerminalBridge/projectWorkingDirectory.js
+  s_f76d86daa35856::t_228dc353da7706 1-36
+newIDE/app/flow-typed/npm/@xterm/addon-web-links_v0.x.x.js
+  s_f76d86daa35856::t_259b4d74b7d7b4 1-9
+newIDE/app/src/Terminal/sessions/TerminalSessionContext.js
+  s_f76d86daa35856::t_ac4c8eea4788ec 1-22,26-36,40-60,68-71,75-80,84-86
+  s_f76d86daa35856::t_ddf469c8eb2bb1 23-25,37-39,61-67,72-74,81-83
+newIDE/app/flow-typed/npm/@xterm/addon-fit_v0.x.x.js
+  s_f76d86daa35856::t_4692468a66bdd4 1-10
+newIDE/app/src/Terminal/sessions/sessionsReducer.js
+  s_f76d86daa35856::t_ddf469c8eb2bb1 28-29
+  s_f76d86daa35856::t_63f2db7094bd62 1-27,30-72
+newIDE/app/src/Terminal/sessions/sessionsReducer.spec.js
+  s_f76d86daa35856::t_decc1926d3c572 1-71
+newIDE/app/flow-typed/npm/@xterm/xterm_v5.x.x.js
+  s_f76d86daa35856::t_45e11c6a6cb709 1-33
+newIDE/app/flow-typed/npm/@xterm/addon-unicode11_v0.x.x.js
+  s_f76d86daa35856::t_c1cdf765aaa2a7 1-9
+newIDE/app/src/Terminal/backpressure/writeBackpressureController.spec.js
+  s_f76d86daa35856::t_358c2a386f8c7c 1-76
+newIDE/electron-app/app/TerminalBridge/sessionRegistry.js
+  s_f76d86daa35856::t_569b55b6c5219d 1-205
+newIDE/app/src/MainFrame/EditorTabs/EditorTabsHandler.js
+  s_f76d86daa35856::t_6c3ddf5589c93a 19,31-32
+  s_f76d86daa35856::t_b6fa4b2464c913 47-48
+newIDE/app/src/MainFrame/MainFrameCommands.js
+  s_f76d86daa35856::t_d83a35dd720ea6 93-96
+  s_f76d86daa35856::t_ecb13944bcbf81 45
+newIDE/electron-app/app/TerminalBridge/terminalIpcChannels.js
+  s_f76d86daa35856::t_92707ad9326300 1-20
+newIDE/app/src/Terminal/keyboard/focusEscapeShortcut.js
+  s_f76d86daa35856::t_d17b27e14797cd 1-28
+newIDE/electron-app/app/main.js
+  s_f76d86daa35856::t_66c6958a1e98db 401-408
+newIDE/app/src/Terminal/bridge/terminalIpcChannels.js
+  s_f76d86daa35856::t_c991f5310b944f 1-16
+newIDE/app/src/Terminal/xterm/createTerminalInstance.js
+  s_f76d86daa35856::t_3e2cc1891e04ed 1-81
+newIDE/app/src/Terminal/backpressure/writeBackpressureController.js
+  s_f76d86daa35856::t_1b97bd90053c93 1-32,35-61
+  s_f76d86daa35856::t_ddf469c8eb2bb1 33-34
+newIDE/app/src/Terminal/xterm/resizeGuard.spec.js
+  s_f76d86daa35856::t_0568c92c2ba534 1-76
+newIDE/app/src/Terminal/keyboard/focusEscapeShortcut.spec.js
+  s_f76d86daa35856::t_ddf469c8eb2bb1 2-5,27-29,35-37,51-53
+  s_f76d86daa35856::t_2724b60c29ca2d 1,6-26,30-34,38-50,54-63
+newIDE/app/package.json
+  s_f76d86daa35856::t_c9f4c5d483ab39 59-63
+newIDE/app/src/Terminal/TerminalSessionView.js
+  s_f76d86daa35856::t_ddf469c8eb2bb1 3-6,72-73,75-78,114-116,164-173
+  s_f76d86daa35856::t_ae0c20930d4d52 1-2,7-71,74,79-113,117-163,174-186
+newIDE/app/src/MainFrame/ElectronMainMenu.js
+  s_f76d86daa35856::t_348efc6794eaa1 193-196
+  s_f76d86daa35856::t_96725b5c0b7bb2 192
+newIDE/app/src/Terminal/project/resolveProjectDirectory.spec.js
+  s_f76d86daa35856::t_c7672f0ce9dba4 1-24,31-34
+  s_f76d86daa35856::t_ddf469c8eb2bb1 25-30
+newIDE/app/src/MainFrame/TabsTitlebarTooltip.js
+  s_f76d86daa35856::t_80aa05c759b1d2 29
+newIDE/electron-app/app/TerminalBridge/register.js
+  s_f76d86daa35856::t_79e5fa48718688 1-186
+newIDE/electron-app/electron-builder-config.js
+  s_f76d86daa35856::t_f1161c89d427ac 47-51,53
+  s_f76d86daa35856::t_bf5e374f12f252 134-142
+newIDE/app/src/Terminal/TerminalIcon.js
+  s_f76d86daa35856::t_a8253b26f71d47 1-57,64-66
+  s_f76d86daa35856::t_ddf469c8eb2bb1 58-63
+newIDE/app/src/MainFrame/index.js
+  s_f76d86daa35856::t_14350060b4e90a 5287
+  s_f76d86daa35856::t_44756724758fa8 67-68
+  s_f76d86daa35856::t_625541471bfa92 778-779
+  s_f76d86daa35856::t_662326430194cd 1060-1089
+  s_f76d86daa35856::t_55a1fd1401226a 5458
+  s_f76d86daa35856::t_44a0caad540ac8 299
+  s_f76d86daa35856::t_1ce019bf6e4c78 827-828
+newIDE/app/src/Terminal/bridge/terminalBridgeClient.js
+  s_f76d86daa35856::t_f3ca24a4b11989 1-7,13-29,35-56,60-82,85-148
+  s_f76d86daa35856::t_ddf469c8eb2bb1 8-12,30-34,57-59,83-84
+newIDE/app/src/Terminal/xterm/resizeGuard.js
+  s_f76d86daa35856::t_46eb9e80df852b 1-117
+newIDE/app/src/MainFrame/EditorTabsPane.js
+  s_f76d86daa35856::t_6f3c77b99ce10c 710-717
+  s_f76d86daa35856::t_29522e6542816c 705-708
+newIDE/app/src/CommandPalette/CommandsList.js
+  s_f76d86daa35856::t_863a5528f7c2c9 8
+  s_f76d86daa35856::t_5f89d1bed71143 108-112
+newIDE/app/flow-typed/npm/@xterm/addon-webgl_v0.x.x.js
+  s_f76d86daa35856::t_fa4afe59de5144 1-10
+newIDE/electron-app/app/package.json
+  s_f76d86daa35856::t_52c0d01eae6644 27
+newIDE/app/package-lock.json
+  s_f76d86daa35856::t_c103a82baaa22d 22-26,12720-12761
+newIDE/electron-app/app/package-lock.json
+  s_f76d86daa35856::t_8212135364497a 3,9,28,2486-2491,2511-2520,5386-5390,5405-5412
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "ca73f8e6236eb4d6a213e0ee8f65cbc4118d5981",
+  "prompts": {},
+  "sessions": {
+    "s_f76d86daa35856": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d51d1e9f-3f5f-41ee-9711-a643978562c0",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "valutsenko_playtika <valutsenko@playtika.com>",
+      "token_usage": {
+        "input_tokens": 1564,
+        "output_tokens": 454656,
+        "cache_creation_tokens": 2894860,
+        "cache_read_tokens": 214037701
+      },
+      "billing_source": "subscription"
+    }
+  }
+}
