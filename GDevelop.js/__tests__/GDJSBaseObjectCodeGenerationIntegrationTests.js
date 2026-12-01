@@ -146,4 +146,105 @@ describe('libGD.js - GDJS Code Generation integration tests', () => {
       expect(myObjectLists.get('MyObjectB').length).toBe(1);
     });
   });
+
+  describe('object resources preloading and unloading metadata & serialization', () => {
+    it('serializes and unserializes resourcesUnloading on gdObject', () => {
+      const project = new gd.ProjectHelper.createNewGDJSProject();
+      const scene = project.insertNewLayout('Scene', 0);
+      const obj = scene
+        .getObjects()
+        .insertNewObject(project, 'Sprite', 'MyManualObject', 0);
+
+      expect(obj.getResourcesPreloading()).toBe('with-scene');
+      expect(obj.getResourcesUnloading()).toBe('with-scene');
+
+      const defaultElement = new gd.SerializerElement();
+      obj.serializeTo(defaultElement);
+      expect(defaultElement.hasChild('resourcesUnloading')).toBe(false);
+      expect(defaultElement.getStringAttribute('resourcesUnloading')).toBe('');
+      defaultElement.delete();
+
+      obj.setResourcesPreloading('manually');
+      obj.setResourcesUnloading('at-last-instance-deletion');
+
+      const serializedElement = new gd.SerializerElement();
+      obj.serializeTo(serializedElement);
+      expect(serializedElement.getStringAttribute('resourcesPreloading')).toBe(
+        'manually'
+      );
+      expect(serializedElement.getStringAttribute('resourcesUnloading')).toBe(
+        'at-last-instance-deletion'
+      );
+
+      const restoredObj = scene
+        .getObjects()
+        .insertNewObject(project, 'Sprite', 'RestoredObject', 1);
+      restoredObj.unserializeFrom(project, serializedElement);
+      expect(restoredObj.getResourcesPreloading()).toBe('manually');
+      expect(restoredObj.getResourcesUnloading()).toBe(
+        'at-last-instance-deletion'
+      );
+
+      serializedElement.delete();
+      project.delete();
+    });
+
+    it('registers LoadAndCreate as optionally async and AreObjectAssetsLoading condition', () => {
+      const platform = gd.JsPlatform.get();
+      const loadAndCreateMetadata = gd.MetadataProvider.getActionMetadata(
+        platform,
+        'LoadAndCreate'
+      );
+      expect(
+        gd.MetadataProvider.isBadInstructionMetadata(loadAndCreateMetadata)
+      ).toBe(false);
+      expect(loadAndCreateMetadata.isAsync()).toBe(true);
+      expect(loadAndCreateMetadata.isOptionallyAsync()).toBe(true);
+      expect(loadAndCreateMetadata.getFunctionName()).toBe(
+        'gdjs.evtTools.object.loadAndCreateObjectOnScene'
+      );
+      expect(loadAndCreateMetadata.getAsyncFunctionName()).toBe(
+        'gdjs.evtTools.object.loadAndCreateAwaitableObjectOnScene'
+      );
+
+      const loadingConditionMetadata = gd.MetadataProvider.getConditionMetadata(
+        platform,
+        'AreObjectAssetsLoading'
+      );
+      expect(
+        gd.MetadataProvider.isBadInstructionMetadata(loadingConditionMetadata)
+      ).toBe(false);
+      expect(loadingConditionMetadata.getFunctionName()).toBe(
+        'gdjs.evtTools.runtimeScene.areObjectOrGroupAssetsLoading'
+      );
+
+      const objectResourcesLoadingMetadata =
+        gd.MetadataProvider.getConditionMetadata(
+          platform,
+          'AreObjectResourcesLoading'
+        );
+      expect(
+        gd.MetadataProvider.isBadInstructionMetadata(
+          objectResourcesLoadingMetadata
+        )
+      ).toBe(false);
+      expect(objectResourcesLoadingMetadata.getFunctionName()).toBe(
+        'gdjs.evtTools.object.areObjectsAssetsLoading'
+      );
+
+      const objectResourcesLoadedMetadata =
+        gd.MetadataProvider.getConditionMetadata(
+          platform,
+          'AreObjectResourcesLoaded'
+        );
+      expect(
+        gd.MetadataProvider.isBadInstructionMetadata(
+          objectResourcesLoadedMetadata
+        )
+      ).toBe(false);
+      expect(objectResourcesLoadedMetadata.getFunctionName()).toBe(
+        'gdjs.evtTools.object.areObjectsAssetsLoaded'
+      );
+    });
+  });
 });

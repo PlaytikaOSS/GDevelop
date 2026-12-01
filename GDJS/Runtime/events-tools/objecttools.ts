@@ -1038,7 +1038,7 @@ namespace gdjs {
        * Do the work of creating a new object
        */
       export const doCreateObjectOnScene = function (
-        objectsContext: EventsFunctionContext | gdjs.RuntimeScene,
+        objectsContext: EventsFunctionContext | gdjs.RuntimeInstanceContainer,
         objectName: string,
         objectsLists: ObjectsLists,
         x: float,
@@ -1100,6 +1100,313 @@ namespace gdjs {
           objectsContext,
           objectName,
           objectsLists,
+          x,
+          y,
+          layerName
+        );
+      };
+
+      const emptyObjectsLists: ObjectsLists = new Hashtable();
+      const noopAsyncCallback = () => {};
+
+      const resolveSceneObjectName = (
+        objectsContext: EventsFunctionContext | gdjs.RuntimeInstanceContainer,
+        objectName: string
+      ): string => {
+        if ('getObjectsLists' in objectsContext) {
+          const innerObjectsLists = objectsContext.getObjectsLists(objectName);
+          const resolvedName = innerObjectsLists
+            ? (innerObjectsLists.firstKey() as string | null)
+            : null;
+          if (resolvedName) {
+            return resolvedName;
+          }
+        }
+        return objectName;
+      };
+
+      const collectSceneObjectNames = (
+        objectsContext: EventsFunctionContext | gdjs.RuntimeInstanceContainer,
+        objectsLists: ObjectsLists,
+        result: Array<string>
+      ): void => {
+        result.length = 0;
+        for (const objectName in objectsLists.items) {
+          if (!objectsLists.items.hasOwnProperty(objectName)) {
+            continue;
+          }
+          if ('getObjectsLists' in objectsContext) {
+            const innerObjectsLists =
+              objectsContext.getObjectsLists(objectName);
+            if (innerObjectsLists) {
+              for (const innerName in innerObjectsLists.items) {
+                if (innerObjectsLists.items.hasOwnProperty(innerName)) {
+                  result.push(innerName);
+                }
+              }
+              continue;
+            }
+          }
+          result.push(objectName);
+        }
+      };
+
+      /**
+       * Check if resources of any of the specified objects are currently loading in background.
+       */
+      export const areObjectsAssetsLoading = (
+        objectsContext: EventsFunctionContext | gdjs.RuntimeInstanceContainer,
+        objectsLists: ObjectsLists,
+        instanceContainer: gdjs.RuntimeInstanceContainer
+      ): boolean => {
+        const runtimeScene = instanceContainer.getScene();
+        const runtimeGame = runtimeScene.getGame();
+        const sceneName = runtimeScene.getName();
+        const sceneObjectNames = gdjs.staticArray(
+          gdjs.evtTools.object.areObjectsAssetsLoading
+        ) as Array<string>;
+        collectSceneObjectNames(objectsContext, objectsLists, sceneObjectNames);
+        for (const sceneObjectName of sceneObjectNames) {
+          if (
+            runtimeGame.areObjectOrGroupAssetsLoading(
+              sceneObjectName,
+              sceneName
+            )
+          ) {
+            return true;
+          }
+        }
+        return false;
+      };
+
+      /**
+       * Check if resources of all the specified objects are preloaded.
+       */
+      export const areObjectsAssetsLoaded = (
+        objectsContext: EventsFunctionContext | gdjs.RuntimeInstanceContainer,
+        objectsLists: ObjectsLists,
+        instanceContainer: gdjs.RuntimeInstanceContainer
+      ): boolean => {
+        const runtimeScene = instanceContainer.getScene();
+        const runtimeGame = runtimeScene.getGame();
+        const sceneName = runtimeScene.getName();
+        const sceneObjectNames = gdjs.staticArray(
+          gdjs.evtTools.object.areObjectsAssetsLoaded
+        ) as Array<string>;
+        collectSceneObjectNames(objectsContext, objectsLists, sceneObjectNames);
+        if (sceneObjectNames.length === 0) {
+          return false;
+        }
+        for (const sceneObjectName of sceneObjectNames) {
+          if (
+            !runtimeGame.areObjectOrGroupAssetsLoaded(
+              sceneObjectName,
+              sceneName
+            )
+          ) {
+            return false;
+          }
+        }
+        return true;
+      };
+
+      /** @category Core Engine > Object */
+      export class LoadAndCreateObjectTask extends gdjs.AsyncTask {
+        private objectsContext:
+          | EventsFunctionContext
+          | gdjs.RuntimeInstanceContainer;
+        private objectName: string;
+        private sceneObjectName: string;
+        private x: float;
+        private y: float;
+        private layerName: string;
+        private alreadyCreatedObject: gdjs.RuntimeObject | null;
+
+        constructor(
+          objectsContext: EventsFunctionContext | gdjs.RuntimeInstanceContainer,
+          objectName: string,
+          sceneObjectName: string,
+          x: float,
+          y: float,
+          layerName: string,
+          alreadyCreatedObject: gdjs.RuntimeObject | null = null
+        ) {
+          super();
+          this.objectsContext = objectsContext;
+          this.objectName = objectName;
+          this.sceneObjectName = sceneObjectName;
+          this.x = x;
+          this.y = y;
+          this.layerName = layerName;
+          this.alreadyCreatedObject = alreadyCreatedObject;
+        }
+
+        update(
+          runtimeScene: gdjs.RuntimeScene,
+          longLivedObjectsList?: gdjs.LongLivedObjectsList
+        ): boolean {
+          if (this.alreadyCreatedObject) {
+            if (
+              longLivedObjectsList &&
+              this.alreadyCreatedObject
+                .getInstanceContainer()
+                .getObjects(this.alreadyCreatedObject.getName())
+                .includes(this.alreadyCreatedObject)
+            ) {
+              longLivedObjectsList.addObject(
+                this.objectName,
+                this.alreadyCreatedObject
+              );
+            }
+            return true;
+          }
+
+          const runtimeGame = runtimeScene.getGame();
+          const sceneName = runtimeScene.getName();
+          if (
+            runtimeGame.areObjectOrGroupAssetsLoaded(
+              this.sceneObjectName,
+              sceneName
+            )
+          ) {
+            const createdObject = gdjs.evtTools.object.doCreateObjectOnScene(
+              this.objectsContext,
+              this.objectName,
+              emptyObjectsLists,
+              this.x,
+              this.y,
+              this.layerName
+            );
+            if (createdObject && longLivedObjectsList) {
+              longLivedObjectsList.addObject(this.objectName, createdObject);
+            }
+            return true;
+          }
+
+          if (
+            !runtimeGame.areObjectOrGroupAssetsLoading(
+              this.sceneObjectName,
+              sceneName
+            )
+          ) {
+            return true;
+          }
+
+          return false;
+        }
+
+        getNetworkSyncData(): AsyncTaskNetworkSyncData {
+          return null;
+        }
+
+        updateFromNetworkSyncData(_syncData: AsyncTaskNetworkSyncData): void {}
+      }
+
+      /**
+       * Load the resources of an object if needed, then create an instance on the scene.
+       */
+      export const loadAndCreateObjectOnScene = function (
+        instanceContainer: gdjs.RuntimeInstanceContainer,
+        objectsContext: EventsFunctionContext | gdjs.RuntimeInstanceContainer,
+        objectsLists: ObjectsLists,
+        x: float,
+        y: float,
+        layerName: string
+      ): void {
+        const objectName = objectsLists.firstKey() as string | null;
+        if (!objectName) {
+          return;
+        }
+        const runtimeScene = instanceContainer.getScene();
+        const runtimeGame = runtimeScene.getGame();
+        const sceneName = runtimeScene.getName();
+        const sceneObjectName = resolveSceneObjectName(
+          objectsContext,
+          objectName
+        );
+
+        if (
+          runtimeGame.areObjectOrGroupAssetsLoaded(sceneObjectName, sceneName)
+        ) {
+          gdjs.evtTools.object.doCreateObjectOnScene(
+            objectsContext,
+            objectName,
+            objectsLists,
+            x,
+            y,
+            layerName
+          );
+          return;
+        }
+
+        runtimeGame.loadObjectOrGroupAssets(sceneObjectName, sceneName);
+        runtimeScene
+          .getAsyncTasksManager()
+          .addTask(
+            new LoadAndCreateObjectTask(
+              objectsContext,
+              objectName,
+              sceneObjectName,
+              x,
+              y,
+              layerName
+            ),
+            noopAsyncCallback,
+            '',
+            new gdjs.LongLivedObjectsList()
+          );
+      };
+
+      /**
+       * Load the resources of an object if needed, then create an instance on the scene (awaitable).
+       */
+      export const loadAndCreateAwaitableObjectOnScene = function (
+        instanceContainer: gdjs.RuntimeInstanceContainer,
+        objectsContext: EventsFunctionContext | gdjs.RuntimeInstanceContainer,
+        objectsLists: ObjectsLists,
+        x: float,
+        y: float,
+        layerName: string
+      ): gdjs.AsyncTask {
+        const objectName = objectsLists.firstKey() as string | null;
+        if (!objectName) {
+          return new gdjs.ResolveTask();
+        }
+        const runtimeScene = instanceContainer.getScene();
+        const runtimeGame = runtimeScene.getGame();
+        const sceneName = runtimeScene.getName();
+        const sceneObjectName = resolveSceneObjectName(
+          objectsContext,
+          objectName
+        );
+
+        if (
+          runtimeGame.areObjectOrGroupAssetsLoaded(sceneObjectName, sceneName)
+        ) {
+          const createdObject = gdjs.evtTools.object.doCreateObjectOnScene(
+            objectsContext,
+            objectName,
+            objectsLists,
+            x,
+            y,
+            layerName
+          );
+          return new LoadAndCreateObjectTask(
+            objectsContext,
+            objectName,
+            sceneObjectName,
+            x,
+            y,
+            layerName,
+            createdObject
+          );
+        }
+
+        runtimeGame.loadObjectOrGroupAssets(sceneObjectName, sceneName);
+        return new LoadAndCreateObjectTask(
+          objectsContext,
+          objectName,
+          sceneObjectName,
           x,
           y,
           layerName

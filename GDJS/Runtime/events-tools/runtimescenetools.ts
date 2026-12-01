@@ -402,6 +402,19 @@ namespace gdjs {
           .getGame()
           .areObjectOrGroupAssetsLoaded(objectOrGroupName, sceneName);
       };
+
+      /**
+       * Check if object assets are currently loading in background.
+       */
+      export const areObjectOrGroupAssetsLoading = (
+        runtimeScene: gdjs.RuntimeScene,
+        objectOrGroupName: string,
+        sceneName: string
+      ): boolean => {
+        return runtimeScene
+          .getGame()
+          .areObjectOrGroupAssetsLoading(objectOrGroupName, sceneName);
+      };
     }
   }
 }

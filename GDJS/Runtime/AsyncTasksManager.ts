@@ -80,7 +80,12 @@ namespace gdjs {
     processTasks(runtimeScene: RuntimeScene): void {
       for (let i = 0; i < this.tasksWithCallback.length; i++) {
         const taskWithCallback = this.tasksWithCallback[i];
-        if (taskWithCallback.asyncTask.update(runtimeScene)) {
+        if (
+          taskWithCallback.asyncTask.update(
+            runtimeScene,
+            taskWithCallback.longLivedObjectsList
+          )
+        ) {
           // The task has finished, run the callback and remove it.
           taskWithCallback.callback(
             runtimeScene,
@@ -206,7 +211,10 @@ namespace gdjs {
      * @param runtimeScene - The scene the task runs on.
      * @return True if the task is finished, false if it needs to continue running.
      */
-    abstract update(runtimeScene: RuntimeScene): boolean;
+    abstract update(
+      runtimeScene: RuntimeScene,
+      longLivedObjectsList?: gdjs.LongLivedObjectsList
+    ): boolean;
 
     abstract getNetworkSyncData(): AsyncTaskNetworkSyncData;
 
@@ -225,10 +233,14 @@ namespace gdjs {
       this.tasks.push(task);
     }
 
-    update(runtimeScene: gdjs.RuntimeScene) {
+    update(
+      runtimeScene: gdjs.RuntimeScene,
+      longLivedObjectsList?: gdjs.LongLivedObjectsList
+    ) {
       for (let i = 0; i < this.tasks.length; i++) {
         const task = this.tasks[i];
-        if (task.update(runtimeScene)) this.tasks.splice(i--, 1);
+        if (task.update(runtimeScene, longLivedObjectsList))
+          this.tasks.splice(i--, 1);
       }
 
       return this.tasks.length === 0;

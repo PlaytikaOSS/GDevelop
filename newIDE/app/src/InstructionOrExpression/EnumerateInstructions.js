@@ -953,6 +953,16 @@ export const getObjectParameterIndex = (
           // followed by an object parameter.
           return 1;
         }
+        if (
+          (secondParameterType === 'objectsContext' ||
+            secondParameterType === 'currentScene') &&
+          parametersCount >= 3 &&
+          gd.ParameterMetadata.isObject(
+            instructionMetadata.getParameter(2).getType()
+          )
+        ) {
+          return 2;
+        }
       }
     }
   }

@@ -45,6 +45,7 @@ namespace gdjs {
     _requestedScene: string = '';
     _resourcesUnloading: 'at-scene-exit' | 'never' | 'inherit' = 'inherit';
     private _asyncTasksManager = new gdjs.AsyncTasksManager();
+    private _objectsPendingAutoUnload = new Set<string>();
 
     /** True if loadFromScene was called and the scene is being played. */
     _isLoaded: boolean = false;
@@ -351,6 +352,7 @@ namespace gdjs {
       // It should not be necessary to reset these variables, but this help
       // ensuring that all memory related to the RuntimeScene is released immediately.
       super._destroy();
+      this._objectsPendingAutoUnload.clear();
       this._variables = new gdjs.VariablesContainer();
       this._variablesByExtensionName = new Map<
         string,
@@ -451,6 +453,7 @@ namespace gdjs {
         this._profiler.begin('objects (post-events)');
       }
       this._stepBehaviorsPostEvents();
+      this._flushPendingObjectAutoUnloads();
       if (this._profiler) {
         this._profiler.end('objects (post-events)');
       }
@@ -653,6 +656,38 @@ namespace gdjs {
      */
     getResourcesUnloading(): 'at-scene-exit' | 'never' | 'inherit' {
       return this._resourcesUnloading;
+    }
+
+    override markObjectForDeletion(obj: gdjs.RuntimeObject): void {
+      super.markObjectForDeletion(obj);
+
+      const objectName = obj.getName();
+      const objectData = this._objects.get(objectName);
+      if (
+        objectData &&
+        objectData.resourcesPreloading === 'manually' &&
+        objectData.resourcesUnloading === 'at-last-instance-deletion'
+      ) {
+        this._objectsPendingAutoUnload.add(objectName);
+      }
+    }
+
+    private _flushPendingObjectAutoUnloads(): void {
+      if (this._objectsPendingAutoUnload.size === 0) {
+        return;
+      }
+      for (const objectName of this._objectsPendingAutoUnload) {
+        if (
+          this.getInstancesCountOnScene(objectName) === 0 &&
+          !this._runtimeGame.areObjectOrGroupAssetsLoading(
+            objectName,
+            this._name
+          )
+        ) {
+          this._runtimeGame.unloadObjectOrGroupAssets(objectName, this._name);
+        }
+      }
+      this._objectsPendingAutoUnload.clear();
     }
 
     /**

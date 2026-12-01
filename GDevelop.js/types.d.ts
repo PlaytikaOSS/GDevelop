@@ -895,6 +895,8 @@ export class gdObject extends EmscriptenObject {
   getType(): string;
   setResourcesPreloading(value: string): void;
   getResourcesPreloading(): string;
+  setResourcesUnloading(value: string): void;
+  getResourcesUnloading(): string;
   getConfiguration(): ObjectConfiguration;
   getVariables(): VariablesContainer;
   getEffects(): EffectsContainer;

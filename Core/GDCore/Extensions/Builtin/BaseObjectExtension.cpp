@@ -1793,6 +1793,60 @@ void GD_CORE_API BuiltinExtensionsImplementer::ImplementsBaseObjectExtension(
       .MarkAsSimple();
 
   extension
+      .AddAction("LoadAndCreate",
+                 _("Load and create an object"),
+                 _("Load the resources of the object if needed, then create an "
+                   "instance at the specified position. When awaited, the "
+                   "created object instance is available for the next actions "
+                   "and sub-events."),
+                 _("Load and create object _PARAM2_ at position "
+                   "_PARAM3_;_PARAM4_ (layer: _PARAM5_)"),
+                 "",
+                 "res/actions/create24.png",
+                 "res/actions/create24.png")
+      .SetHelpPath("/all-features/resources-loading")
+      .AddCodeOnlyParameter("currentScene", "")
+      .AddCodeOnlyParameter("objectsContext", "")
+      .AddParameter("objectListOrEmptyIfJustDeclared", _("Object to create"))
+      .AddParameter("expression", _("X position"))
+      .AddParameter("expression", _("Y position"))
+      .AddParameter("layer", _("Layer"), "", true)
+      .SetDefaultValue("\"\"")
+      .MarkAsAdvanced();
+
+  extension
+      .AddCondition(
+          "AreObjectResourcesLoading",
+          _("Object resources loading"),
+          _("Check if the resources of the specified object(s) are currently "
+            "loading in background."),
+          _("_PARAM1_ resources are loading in background"),
+          _("Resources"),
+          "res/actions/hourglass_black.svg",
+          "res/actions/hourglass_black.svg")
+      .SetHelpPath("/all-features/resources-loading")
+      .AddCodeOnlyParameter("objectsContext", "")
+      .AddParameter("objectListOrEmptyWithoutPicking", _("Object"))
+      .AddCodeOnlyParameter("currentScene", "")
+      .MarkAsAdvanced();
+
+  extension
+      .AddCondition(
+          "AreObjectResourcesLoaded",
+          _("Object resources preloaded"),
+          _("Check if the resources of the specified object(s) have finished "
+            "to load in background."),
+          _("_PARAM1_ resources were preloaded in background"),
+          _("Resources"),
+          "res/actions/hourglass_black.svg",
+          "res/actions/hourglass_black.svg")
+      .SetHelpPath("/all-features/resources-loading")
+      .AddCodeOnlyParameter("objectsContext", "")
+      .AddParameter("objectListOrEmptyWithoutPicking", _("Object"))
+      .AddCodeOnlyParameter("currentScene", "")
+      .MarkAsAdvanced();
+
+  extension
       .AddAction("CreateByName",
                  _("Create an object from its name"),
                  _("Among the objects of the specified group, this action will "

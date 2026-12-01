@@ -179,25 +179,63 @@ const resourcesPreloadingFieldChoices: Array<FieldChoices> = [
     label: t`Preload with an action`,
   },
 ];
-const getResourcesPreloadingField = ({ i18n }: {| i18n: I18nType |}): Field => {
+const resourcesUnloadingFieldChoices: Array<FieldChoices> = [
+  {
+    value: 'with-scene',
+    label: t`Unload with the scene`,
+  },
+  {
+    value: 'at-last-instance-deletion',
+    label: t`Unload when all instances are deleted`,
+  },
+];
+const getResourcesLoadingField = ({
+  i18n,
+  object,
+  onForceRecomputeSchema,
+}: {|
+  i18n: I18nType,
+  object: gdObject,
+  onForceRecomputeSchema: () => void,
+|}): Field => {
+  const children: Array<Field> = [
+    {
+      name: 'ResourcesPreloading',
+      getLabel: () => i18n._(t`Resources preloading`),
+      valueType: 'string',
+      getChoices: () => resourcesPreloadingFieldChoices,
+      getValue: ({ object }: { object: gdObject }): string =>
+        object.getResourcesPreloading(),
+      setValue: ({ object }: { object: gdObject }, newValue: string) => {
+        object.setResourcesPreloading(newValue);
+        if (newValue !== 'manually') {
+          object.setResourcesUnloading('with-scene');
+        }
+        onForceRecomputeSchema();
+      },
+      defaultValue: 'with-scene',
+      visibility: 'advanced',
+    },
+  ];
+  if (object.getResourcesPreloading() === 'manually') {
+    children.push({
+      name: 'ResourcesUnloading',
+      getLabel: () => i18n._(t`Resources unloading`),
+      valueType: 'string',
+      getChoices: () => resourcesUnloadingFieldChoices,
+      getValue: ({ object }: { object: gdObject }): string =>
+        object.getResourcesUnloading(),
+      setValue: ({ object }: { object: gdObject }, newValue: string) =>
+        object.setResourcesUnloading(newValue),
+      defaultValue: 'with-scene',
+      visibility: 'advanced',
+    });
+  }
   return {
     name: 'LoadingSettings',
     title: i18n._(t`Loading`),
     type: 'column',
-    children: [
-      {
-        name: 'ResourcesPreloading',
-        getLabel: () => i18n._(t`Resources preloading`),
-        valueType: 'string',
-        getChoices: () => resourcesPreloadingFieldChoices,
-        getValue: ({ object }: { object: gdObject }): string =>
-          object.getResourcesPreloading(),
-        setValue: ({ object }: { object: gdObject }, newValue: string) =>
-          object.setResourcesPreloading(newValue),
-        defaultValue: 'with-scene',
-        visibility: 'advanced',
-      },
-    ],
+    children,
   };
 };
 
@@ -549,12 +587,19 @@ export const CompactObjectPropertiesEditor = ({
       });
 
       if (layout && layout.getObjects().hasObjectNamed(object.getName())) {
-        schema.push(getResourcesPreloadingField({ i18n }));
+        schema.push(
+          getResourcesLoadingField({
+            i18n,
+            object,
+            onForceRecomputeSchema: forceRecomputeSchema,
+          })
+        );
       }
       return schema;
     },
     [
       schemaRecomputeTrigger,
+      forceRecomputeSchema,
       objectConfigurationAsGd,
       customObjectEventsBasedObject,
       object,

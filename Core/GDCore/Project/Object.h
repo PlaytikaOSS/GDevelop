@@ -151,6 +151,22 @@ class GD_CORE_API Object {
     return resourcesPreloading;
   }
 
+  /**
+   * Set when the object resources must be unloaded: `with-scene` (default),
+   * `at-last-instance-deletion`.
+   */
+  void SetResourcesUnloading(gd::String resourcesUnloading_) {
+    resourcesUnloading = resourcesUnloading_;
+  }
+
+  /**
+   * Get when the object resources must be unloaded: `with-scene` (default),
+   * `at-last-instance-deletion`.
+   */
+  const gd::String& GetResourcesUnloading() const {
+    return resourcesUnloading;
+  }
+
   ///@}
 
   /** \name Behaviors management
@@ -308,6 +324,8 @@ class GD_CORE_API Object {
                                       ///< useful for computing changesets.
   /** When set to `"manually"`, its resources are not preloaded with the scene. */
   gd::String resourcesPreloading = "with-scene";
+  /** When set to `"at-last-instance-deletion"`, its resources are unloaded when its last instance is deleted from the scene. */
+  gd::String resourcesUnloading = "with-scene";
 
   static std::size_t nameGeneration;  ///< See GetNameGeneration.
 

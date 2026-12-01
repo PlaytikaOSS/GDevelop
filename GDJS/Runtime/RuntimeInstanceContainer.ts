@@ -533,6 +533,13 @@ namespace gdjs {
       return;
     }
 
+    clearCachedInstancesOf(objectName: string): void {
+      const cache = this._instancesCache.get(objectName);
+      if (cache) {
+        cache.length = 0;
+      }
+    }
+
     /**
      * Empty the list of the removed objects:
      *

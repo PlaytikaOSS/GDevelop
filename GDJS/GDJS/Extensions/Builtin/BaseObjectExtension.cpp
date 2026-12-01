@@ -219,6 +219,14 @@ BaseObjectExtension::BaseObjectExtension() {
 
   GetAllActions()["Create"].SetFunctionName(
       "gdjs.evtTools.object.createObjectOnScene");
+  GetAllActions()["LoadAndCreate"]
+      .SetFunctionName("gdjs.evtTools.object.loadAndCreateObjectOnScene")
+      .SetAsyncFunctionName(
+          "gdjs.evtTools.object.loadAndCreateAwaitableObjectOnScene");
+  GetAllConditions()["AreObjectResourcesLoading"].SetFunctionName(
+      "gdjs.evtTools.object.areObjectsAssetsLoading");
+  GetAllConditions()["AreObjectResourcesLoaded"].SetFunctionName(
+      "gdjs.evtTools.object.areObjectsAssetsLoaded");
   GetAllActions()["CreateByName"].SetFunctionName(
       "gdjs.evtTools.object.createObjectFromGroupOnScene");
   // Deprecated

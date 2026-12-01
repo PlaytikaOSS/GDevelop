@@ -558,14 +558,6 @@ namespace gdjs {
      * Unload an object assets in background.
      */
     unloadObjectResources(sceneName: string, objectName: string): void {
-      const objectResourceLoadingQueue =
-        this.getObjectResourceLoadingQueue(sceneName);
-      if (!objectResourceLoadingQueue.areAssetsReady(objectName)) {
-        debugLogger.log(
-          `Can't unload of resources for object ${objectName} as it is not loaded.`
-        );
-        return;
-      }
       for (const scene of this._runtimeGame._sceneStack.getAllScenes()) {
         if (scene.getObjects(objectName).length > 0) {
           debugLogger.log(
@@ -574,9 +566,26 @@ namespace gdjs {
           return;
         }
       }
+      const objectResourceLoadingQueue =
+        this.getObjectResourceLoadingQueue(sceneName);
+      if (objectResourceLoadingQueue.cancelLoading(objectName)) {
+        debugLogger.log(
+          `Loading of resources for object ${objectName} was cancelled.`
+        );
+        return;
+      }
+      if (!objectResourceLoadingQueue.areAssetsReady(objectName)) {
+        debugLogger.log(
+          `Can't unload of resources for object ${objectName} as it is not loaded.`
+        );
+        return;
+      }
       debugLogger.log(
         `Unloading of resources for object ${objectName} was requested.`
       );
+      for (const scene of this._runtimeGame._sceneStack.getAllScenes()) {
+        scene.clearCachedInstancesOf(objectName);
+      }
       objectResourceLoadingQueue.unloadResources(objectName);
       objectResourceLoadingQueue.unregisterResources(objectName);
       debugLogger.log(
@@ -624,9 +633,23 @@ namespace gdjs {
      * parsed.
      */
     areObjectAssetsReady(sceneName: string, objectName: string): boolean {
-      return this.getObjectResourceLoadingQueue(sceneName).areAssetsReady(
-        objectName
-      );
+      const objectResourceLoadingQueue =
+        this.objectResourceLoadingQueues.get(sceneName);
+      return objectResourceLoadingQueue
+        ? objectResourceLoadingQueue.areAssetsReady(objectName)
+        : false;
+    }
+
+    /**
+     * @returns true when the resources of the given object are queued or
+     * actively loading.
+     */
+    isObjectLoading(sceneName: string, objectName: string): boolean {
+      const objectResourceLoadingQueue =
+        this.objectResourceLoadingQueues.get(sceneName);
+      return objectResourceLoadingQueue
+        ? objectResourceLoadingQueue.isLoading(objectName)
+        : false;
     }
 
     getResource(resourceName: string): ResourceData | null {
@@ -1054,6 +1077,12 @@ namespace gdjs {
     private loadingTaskQueue: Array<LoadingTask> = new Array<LoadingTask>();
 
     /**
+     * Task identifiers whose in-flight download was cancelled and must be
+     * unloaded as soon as the active download completes.
+     */
+    private cancelledTaskIdentifiers = new Set<string>();
+
+    /**
      * It's set to `true` during intermediary loading screen to use a greater
      * concurrency as the game is paused and doesn't need bandwidth (for video
      * or music streaming or online multiplayer).
@@ -1084,47 +1113,61 @@ namespace gdjs {
       }
 
       debugLogger.log(`Loading all ${this.name} resources, in background.`);
-      while (this.loadingTaskQueue.length > 0) {
-        debugLogger.log(
-          `Still resources of ${this.loadingTaskQueue.length} ${this.name}(s) to load: ${this.loadingTaskQueue.map((task) => task.identifier).join(', ')}`
-        );
-        const task = this.loadingTaskQueue[this.loadingTaskQueue.length - 1];
-        if (task === undefined) {
-          continue;
-        }
-        this.currentLoadingTaskIdentifier = task.identifier;
-        if (!this.areAssetsLoaded(task.identifier)) {
+      try {
+        while (this.loadingTaskQueue.length > 0) {
           debugLogger.log(
-            `Loading (but not processing) resources for ${this.name} ${task.identifier}.`
+            `Still resources of ${this.loadingTaskQueue.length} ${this.name}(s) to load: ${this.loadingTaskQueue.map((task) => task.identifier).join(', ')}`
           );
-          const loadingState = this.loadingStates.get(task.identifier);
-          if (loadingState) {
-            await this._doLoadResources(loadingState, async (count, total) =>
-              task.onProgress(count, total)
-            );
-          } else {
-            logger.warn(
-              `Can\'t load resource for unknown ${this.name}: "${task.identifier}".`
-            );
-            return;
+          const task = this.loadingTaskQueue[this.loadingTaskQueue.length - 1];
+          if (task === undefined) {
+            continue;
           }
-          debugLogger.log(
-            `Done loading (but not processing) resources for ${this.name} ${task.identifier}.`
-          );
+          this.currentLoadingTaskIdentifier = task.identifier;
+          if (!this.areAssetsLoaded(task.identifier)) {
+            debugLogger.log(
+              `Loading (but not processing) resources for ${this.name} ${task.identifier}.`
+            );
+            const loadingState = this.loadingStates.get(task.identifier);
+            if (loadingState) {
+              await this._doLoadResources(loadingState, async (count, total) =>
+                task.onProgress(count, total)
+              );
+            } else {
+              logger.warn(
+                `Can\'t load resource for unknown ${this.name}: "${task.identifier}".`
+              );
+              const unknownTaskIndex = this.loadingTaskQueue.indexOf(task);
+              if (unknownTaskIndex !== -1) {
+                this.loadingTaskQueue.splice(unknownTaskIndex, 1);
+              }
+              task.onFinish();
+              continue;
+            }
+            debugLogger.log(
+              `Done loading (but not processing) resources for ${this.name} ${task.identifier}.`
+            );
 
-          // A task may have been moved last while awaiting resources to be
-          // downloaded (see _prioritize).
-          this.loadingTaskQueue.splice(
-            this.loadingTaskQueue.findIndex((element) => element === task),
-            1
-          );
-          task.onFinish();
-        } else {
-          this.loadingTaskQueue.pop();
+            // A task may have been moved last while awaiting resources to be
+            // downloaded (see prioritize), or cleared when unloading.
+            const taskIndex = this.loadingTaskQueue.indexOf(task);
+            if (taskIndex !== -1) {
+              this.loadingTaskQueue.splice(taskIndex, 1);
+            }
+            if (this.cancelledTaskIdentifiers.has(task.identifier)) {
+              this.cancelledTaskIdentifiers.delete(task.identifier);
+              this.unloadResources(task.identifier);
+              this.unregisterResources(task.identifier);
+            }
+            task.onFinish();
+          } else {
+            this.loadingTaskQueue.pop();
+            task.onFinish();
+          }
         }
+        debugLogger.log(`${this.name} resources loading finished.`);
+      } finally {
+        this.currentLoadingTaskIdentifier = '';
       }
-      debugLogger.log(`${this.name} resources loading finished.`);
-      this.currentLoadingTaskIdentifier = '';
     }
 
     private async _doLoadResources(
@@ -1273,9 +1316,19 @@ namespace gdjs {
       }
       if (objectLoadingState.status !== 'not-loaded') {
         debugLogger.log(
-          `Resources for ${this.name} ${taskIdentifier} are already loading or loaded.`
+          `Resources for ${this.name} ${taskIdentifier} are already loaded.`
         );
         return null;
+      }
+      this.cancelledTaskIdentifiers.delete(taskIdentifier);
+      const existingTask = this.loadingTaskQueue.find(
+        (task) => task.identifier === taskIdentifier
+      );
+      if (existingTask) {
+        debugLogger.log(
+          `Resources for ${this.name} ${taskIdentifier} are already queued or loading.`
+        );
+        return existingTask;
       }
       debugLogger.log(
         `Loading of resources for ${this.name} ${taskIdentifier} was requested.`
@@ -1283,6 +1336,36 @@ namespace gdjs {
       const task = new LoadingTask(taskIdentifier);
       this.loadingTaskQueue.push(task);
       return task;
+    }
+
+    cancelLoading(taskIdentifier: string): boolean {
+      if (this.currentLoadingTaskIdentifier === taskIdentifier) {
+        this.cancelledTaskIdentifiers.add(taskIdentifier);
+        return true;
+      }
+      const taskIndex = this.loadingTaskQueue.findIndex(
+        (task) => task.identifier === taskIdentifier
+      );
+      if (taskIndex !== -1) {
+        const [removedTask] = this.loadingTaskQueue.splice(taskIndex, 1);
+        this.unregisterResources(taskIdentifier);
+        removedTask.onFinish();
+        return true;
+      }
+      return false;
+    }
+
+    isLoading(taskIdentifier: string): boolean {
+      if (
+        this.cancelledTaskIdentifiers.has(taskIdentifier) ||
+        this.areAssetsReady(taskIdentifier)
+      ) {
+        return false;
+      }
+      return (
+        this.currentLoadingTaskIdentifier === taskIdentifier ||
+        this.loadingTaskQueue.some((task) => task.identifier === taskIdentifier)
+      );
     }
 
     unloadResources(
@@ -1380,6 +1463,7 @@ namespace gdjs {
 
     clear() {
       this.loadingStates.clear();
+      this.cancelledTaskIdentifiers.clear();
       // TODO Clearing the queue doesn't abort the running task, but it should
       // not matter as resource loading is really fast in preview mode.
       this.loadingTaskQueue.length = 0;

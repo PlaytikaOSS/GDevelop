@@ -57,6 +57,8 @@ SceneExtension::SceneExtension() {
       "gdjs.evtTools.runtimeScene.unloadObjectOrGroupAssets");
   GetAllConditions()["AreObjectAssetsLoaded"].SetFunctionName(
       "gdjs.evtTools.runtimeScene.areObjectOrGroupAssetsLoaded");
+  GetAllConditions()["AreObjectAssetsLoading"].SetFunctionName(
+      "gdjs.evtTools.runtimeScene.areObjectOrGroupAssetsLoading");
 
   StripUnimplementedInstructionsAndExpressions();
 }

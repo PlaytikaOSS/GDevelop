@@ -261,6 +261,21 @@ void GD_CORE_API BuiltinExtensionsImplementer::ImplementsSceneExtension(
       .AddParameter("string", _("Object name"))
       .AddParameter("sceneName", _("Object scene"), "", true)
       .MarkAsAdvanced();
+
+  extension
+      .AddCondition(
+          "AreObjectAssetsLoading",
+          _("Object loading"),
+          _("Check if object resources are currently loading in background."),
+          _("Object _PARAM1_ is loading in background (scene: _PARAM2_)"),
+          "",
+          "res/actions/hourglass_black.svg",
+          "res/actions/hourglass_black.svg")
+      .SetHelpPath("/all-features/resources-loading")
+      .AddCodeOnlyParameter("currentScene", "")
+      .AddParameter("string", _("Object name"))
+      .AddParameter("sceneName", _("Object scene"), "", true)
+      .MarkAsAdvanced();
 }
 
 }  // namespace gd

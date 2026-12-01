@@ -927,10 +927,10 @@ namespace gdjs {
     /**
      * Preload an object assets in background.
      */
-    loadObjectOrGroupAssets(
+    async loadObjectOrGroupAssets(
       objectOrGroupName: string,
       sceneName?: string
-    ): void {
+    ): Promise<void> {
       const currentScene = this._sceneStack.getCurrentScene();
       if (!currentScene) {
         return;
@@ -938,29 +938,35 @@ namespace gdjs {
       if (!sceneName) {
         sceneName = currentScene.getName();
       }
+      const resolvedSceneName = sceneName;
       const objectGroupData = this.getObjectGroupData(
-        sceneName,
+        resolvedSceneName,
         objectOrGroupName
       );
       if (objectGroupData) {
-        for (const object of objectGroupData.objects) {
-          this._loadObjectAssets(sceneName, object.name);
-        }
+        await Promise.all(
+          objectGroupData.objects.map((object) =>
+            this._loadObjectAssets(resolvedSceneName, object.name)
+          )
+        );
       } else {
-        this._loadObjectAssets(sceneName, objectOrGroupName);
+        await this._loadObjectAssets(resolvedSceneName, objectOrGroupName);
       }
     }
 
-    private _loadObjectAssets(sceneName: string, objectName: string) {
+    private async _loadObjectAssets(
+      sceneName: string,
+      objectName: string
+    ): Promise<void> {
       const objectData = this.getObjectData(sceneName, objectName);
       if (!objectData) {
         return;
       }
       const usedResources = objectData.usedResources;
-      if (!usedResources) {
+      if (!usedResources || usedResources.length === 0) {
         return;
       }
-      this._resourcesLoader.loadObjectResources(
+      await this._resourcesLoader.loadObjectResources(
         sceneName,
         objectName,
         usedResources
@@ -987,15 +993,62 @@ namespace gdjs {
       );
       if (objectGroupData) {
         for (const object of objectGroupData.objects) {
-          if (
-            !this._resourcesLoader.areObjectAssetsReady(sceneName, object.name)
-          ) {
+          if (!this._areObjectAssetsLoaded(sceneName, object.name)) {
             return false;
           }
         }
         return true;
       }
-      return this._resourcesLoader.areObjectAssetsReady(
+      return this._areObjectAssetsLoaded(sceneName, objectOrGroupName);
+    }
+
+    private _areObjectAssetsLoaded(
+      sceneName: string,
+      objectName: string
+    ): boolean {
+      const objectData = this.getObjectData(sceneName, objectName);
+      if (!objectData) {
+        const isGlobalObject = this._data.objects.some(
+          (globalObjectData) => globalObjectData.name === objectName
+        );
+        return isGlobalObject
+          ? this._resourcesLoader.areSceneAssetsReady(sceneName)
+          : false;
+      }
+      if (!objectData.usedResources || objectData.usedResources.length === 0) {
+        return this._resourcesLoader.areSceneAssetsReady(sceneName);
+      }
+      return this._resourcesLoader.areObjectAssetsReady(sceneName, objectName);
+    }
+
+    /**
+     * @returns true when the resources of the given object or group are
+     * currently queued or loading in background.
+     */
+    areObjectOrGroupAssetsLoading(
+      objectOrGroupName: string,
+      sceneName?: string
+    ): boolean {
+      const currentScene = this._sceneStack.getCurrentScene();
+      if (!currentScene) {
+        return false;
+      }
+      if (!sceneName) {
+        sceneName = currentScene.getName();
+      }
+      const objectGroupData = this.getObjectGroupData(
+        sceneName,
+        objectOrGroupName
+      );
+      if (objectGroupData) {
+        for (const object of objectGroupData.objects) {
+          if (this._resourcesLoader.isObjectLoading(sceneName, object.name)) {
+            return true;
+          }
+        }
+        return false;
+      }
+      return this._resourcesLoader.isObjectLoading(
         sceneName,
         objectOrGroupName
       );

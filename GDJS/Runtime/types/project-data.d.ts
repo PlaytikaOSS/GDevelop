@@ -50,6 +50,8 @@ declare type ObjectData = {
    * This attribute is only set for objects that are preloaded manually.
    */
   usedResources?: ResourceReference[];
+  resourcesPreloading?: 'with-scene' | 'manually';
+  resourcesUnloading?: 'with-scene' | 'at-last-instance-deletion';
 };
 
 declare type ObjectGroupData = {

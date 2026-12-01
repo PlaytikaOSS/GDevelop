@@ -10,6 +10,8 @@ declare class gdObject {
   getType(): string;
   setResourcesPreloading(value: string): void;
   getResourcesPreloading(): string;
+  setResourcesUnloading(value: string): void;
+  getResourcesUnloading(): string;
   getConfiguration(): gdObjectConfiguration;
   getVariables(): gdVariablesContainer;
   getEffects(): gdEffectsContainer;
