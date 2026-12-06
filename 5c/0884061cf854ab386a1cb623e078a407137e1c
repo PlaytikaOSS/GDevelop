@@ -1,0 +1,23 @@
+Extensions/Spine/tests/SpineManager.spec.js
+  s_c144d0f54b59b7::t_9681402ef57ef7 89,383,387-389,394-398,440,472,476-479,493-530,532,548,550-568,570,572-573,575-579,633,647-655,678-680,686-1497
+newIDE/app/src/ObjectsRendering/PixiResourcesLoader.js
+  s_c144d0f54b59b7::t_cf9d4c61602f8d 155-156,644,684-702,705-707,724-745,1244-1250,1270-1289,1338-1342,1344-1346,1348-1388
+newIDE/app/src/ObjectsRendering/PixiResourcesLoader.spec.js
+  s_c144d0f54b59b7::t_74ddb43e5e3835 104,108,202-205,223-224,228,230,234-264,266-270,320,332-333,348-349,354-561
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.18",
+  "base_commit_sha": "5c0884061cf854ab386a1cb623e078a407137e1c",
+  "prompts": {},
+  "sessions": {
+    "s_c144d0f54b59b7": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_c144d0f54b59b7",
+        "model": "unknown"
+      },
+      "human_author": "luciuses <luciuses@gmail.com>"
+    }
+  }
+}
